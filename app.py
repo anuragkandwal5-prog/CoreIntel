@@ -77,7 +77,7 @@ def page(title, note, items, qparam=None, qlabel=None, qvalue="", coming_soon=Fa
                            qparam=qparam, qlabel=qlabel, qvalue=qvalue, coming_soon=coming_soon)
 
 
-TOGGLEABLE_TOOLS = ["osint", "breach", "dns", "ssl", "cve", "wayback", "github", "ai_chat"]
+TOGGLEABLE_TOOLS = ["osint", "breach", "dns", "ssl", "cve", "wayback", "github", "ai_chat", "stego", "tor", "subdomain"]
 
 
 def tool_on(name):
@@ -141,7 +141,7 @@ def profile():
         ("username", u["username"]),
         ("email", u["email"] or "—"),
         ("account", status),
-        ("role", "Admin" if u["is_admin"] else "Member"),
+        ("role", "ADMIN" if u["is_admin"] else "Member"),
         ("joined", str(u["created_at"])[:16]),
     ])
 
@@ -366,6 +366,70 @@ def vip_wayback():
 
 
 # ---- VIP 13: GITHUB PUBLIC PROFILE LOOKUP ----
+@app.route("/vip/14")
+@shadow_required
+def vip_stego():
+    if not tool_on("stego"):
+        return page("STEGANOGRAPHY VAULT", "", [], coming_soon=True)
+    return render_template("stego.html")
+
+
+@app.route("/vip/15")
+@shadow_required
+def vip_tor_checker():
+    if not tool_on("tor"):
+        return page("TOR ONION CHECKER", "", [], coming_soon=True)
+    link = request.args.get("domain", "").strip()
+    rows = []
+    if link:
+        onion = link.replace("http://", "").replace("https://", "").strip("/")
+        rows = [("checked", onion)]
+        try:
+            import requests
+            r = requests.get(f"https://{onion}.ly", timeout=12)
+            if r.status_code < 400:
+                rows.append(("status", "zinda lag raha hai (reachable)"))
+                title = _re.search(r"<title>(.*?)</title>", r.text, _re.I)
+                if title:
+                    rows.append(("page title", title.group(1)[:100]))
+            else:
+                rows.append(("status", f"gateway ne {r.status_code} diya — down ho sakta hai"))
+        except Exception:
+            rows.append(("status", "reach nahi ho paya — dead ho sakta hai ya gateway hi down hai"))
+        rows.append(("note", "onion.ly jaise free gateway unreliable hote hain, 100% sahi guarantee nahi"))
+    return page("TOR ONION CHECKER", "Koi bhi .onion link daalo (free Tor2Web gateway se check hota hai, kabhi-kabhi gateway khud down hota hai)", rows,
+                qparam="domain", qlabel="xxxxxxxx.onion", qvalue=link)
+
+
+@app.route("/vip/16")
+@shadow_required
+def vip_subdomain_recon():
+    if not tool_on("subdomain"):
+        return page("SUBDOMAIN RECON", "", [], coming_soon=True)
+    domain = request.args.get("domain", "").strip()
+    rows = []
+    if domain:
+        rows = [("checked domain", domain)]
+        try:
+            import requests
+            r = requests.get(f"https://crt.sh/?q=%25.{domain}&output=json", timeout=15)
+            names = set()
+            for entry in r.json():
+                for n in entry.get("name_value", "").split("\n"):
+                    if domain in n and "*" not in n:
+                        names.add(n.strip())
+            names = sorted(names)[:40]
+            if names:
+                for n in names:
+                    rows.append(("found", n))
+            else:
+                rows.append(("result", "koi subdomain nahi mila"))
+        except Exception:
+            rows.append(("error", "crt.sh se data nahi mila, dobara try karo"))
+    return page("SUBDOMAIN RECON", "crt.sh (free certificate transparency logs) se subdomains dhoondhta hai", rows,
+                qparam="domain", qlabel="domain daalo (example.com)", qvalue=domain)
+
+
 @app.route("/vip/13")
 @vip_required
 def vip_github():
