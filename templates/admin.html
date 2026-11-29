@@ -59,7 +59,7 @@ button:focus-visible{outline:2px solid var(--g);outline-offset:2px}
   <section class="card">
     <h2>🛠 VIP Tools On/Off</h2>
     <p class="note">Band kiya hua tool "COMING SOON" dikhata hai saare VIP users ke liye.</p>
-    {% set labels = {'osint':'OSINT Tool','breach':'Data Breach Check','dns':'DNS Lookup','ssl':'SSL Checker','cve':'CVE Lookup','wayback':'Wayback Machine','github':'GitHub Lookup','ai_chat':'AI Chat'} %}
+    {% set labels = {'osint':'OSINT Tool','breach':'Data Breach Check','dns':'DNS Lookup','ssl':'SSL Checker','cve':'CVE Lookup','wayback':'Wayback Machine','github':'GitHub Lookup','ai_chat':'AI Chat','stego':'Steganography Vault','tor':'Tor Onion Checker','subdomain':'Subdomain Recon'} %}
     {% for key, on in tools.items() %}
     <div class="toolrow">
       <span>{{ labels.get(key, key) }}</span>
