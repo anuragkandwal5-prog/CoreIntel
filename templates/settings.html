@@ -49,7 +49,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--g);outline-offs
     <h1>SETTINGS</h1>
     <div class="row"><span>username</span><b>{{ user.username }}</b></div>
     <div class="row"><span>account</span><b class="{{ 'v' if user.is_vip }}">{{ '★ VIP' if user.is_vip else ('VIP requested — admin approve karega' if user.vip_requested else 'Standard') }}</b></div>
-    {% if user.is_admin %}<div class="row"><span>role</span><b class="v">★ Admin</b></div>{% endif %}
+    {% if user.is_admin %}<div class="row"><span>role</span><b class="v">★ ADMIN</b></div>{% endif %}
     {% if msg %}<p class="msg {{ msg[0] }}">{{ msg[1] }}</p>{% endif %}
   </section>
 
