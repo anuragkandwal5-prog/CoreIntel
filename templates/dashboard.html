@@ -43,7 +43,7 @@ h2{margin:0 0 10px;font-size:15px;font-weight:400;letter-spacing:2px}
 .lock{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:14px;color:var(--gold);font-size:13px}
 .sh{border-color:#ff2bd6;box-shadow:0 0 18px rgba(255,43,214,.18)}
 .sh h2{color:#ff2bd6}.sh .tile{border-color:#7a1a66}.sh .tile b{color:#ff2bd6}
-.sh .grid{grid-template-columns:repeat(1,1fr)}
+.sh .grid{grid-template-columns:repeat(2,1fr)}
 .sh.lk .grid{filter:blur(3px);opacity:.4;pointer-events:none}
 #shlock{color:#ff2bd6}
 .log{height:132px;overflow:hidden;font-size:12px;color:var(--dim);white-space:pre-wrap}
@@ -81,9 +81,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--g);outline-offset:2
    ✏️ SETTINGS: apne tiles aur VIP options yahan likho
    ============================================================ */
 var TILES=[['▤','Files'],['✉','Messages'],['📈','Trading']];
-var VIP_TILES=[['⚔','Metasploit'],['🔎','OSINT Tool'],['🛡','Breach Check'],['🕵','Sherlock'],['🤖','AI Chat'],['⬇','YT Downloader'],['📡','Stream Anywhere'],['🚨','Threat Detector'],['🌐','DNS Lookup'],['🔏','SSL Checker'],['🐞','CVE Lookup'],['🕰','Wayback'],['🐙','GitHub Lookup']];
-function openTile(name){ var MAP={'Admin Panel':'/admin','Trading':'/trade'}; location.href = MAP[name] || '/'+name.toLowerCase(); }   // Profile -> /profile
-function openVip(name){ var VIP_MAP={'Metasploit':1,'OSINT Tool':2,'Breach Check':3,'Sherlock':4,'AI Chat':5,'YT Downloader':6,'Stream Anywhere':7,'Threat Detector':8,'DNS Lookup':9,'SSL Checker':10,'CVE Lookup':11,'Wayback':12,'GitHub Lookup':13}; location.href='/vip/'+VIP_MAP[name]; }   // Metasploit -> /vip/1
+var VIP_TILES=[['🔎','OSINT Tool'],['🛡','Breach Check'],['🤖','AI Chat'],['🚨','Threat Detector'],['🌐','DNS Lookup'],['🔏','SSL Checker'],['🐞','CVE Lookup'],['🕰','Wayback'],['🐙','GitHub Lookup']];
+var SHADOW_TILES=[['👁','All-Seeing Eye'],['🖼','Steganography'],['🧅','Tor Onion Checker'],['🌳','Subdomain Recon']];
+function openTile(name){ var MAP={'ADMIN PANEL':'/admin','Trading':'/trade'}; location.href = MAP[name] || '/'+name.toLowerCase(); }   // Profile -> /profile
+function openVip(name){ var VIP_MAP={'OSINT Tool':2,'Breach Check':3,'AI Chat':5,'Threat Detector':8,'DNS Lookup':9,'SSL Checker':10,'CVE Lookup':11,'Wayback':12,'GitHub Lookup':13}; location.href='/vip/'+VIP_MAP[name]; }   // OSINT Tool -> /vip/2
+function openShadow(name){ if(name==='All-Seeing Eye'){ location.href='/shadow-eye'; return } var SHADOW_MAP={'Steganography':14,'Tor Onion Checker':15,'Subdomain Recon':16}; location.href='/vip/'+SHADOW_MAP[name]; }
 /* ============================================================ */
 
 var $=function(i){return document.getElementById(i)};
@@ -97,7 +99,7 @@ function log(t){var L=$('log'),d=document.createElement('div');d.textContent=ts(
   var ADMIN=demo?q.get('admin')==='1':D.admin==='1';
   var SHADOW=demo?q.get('shadow')==='1':D.shadow==='1';
   var SHADOW_LIST=(demo?(q.get('shadowList')||''):D.shadowList||'').split(',').filter(Boolean);
-  if(ADMIN) TILES.push(['🛠','Admin Panel']);
+  if(ADMIN) TILES.push(['🛠','ADMIN PANEL']);
 
   function tiles(box,list,fn,on){
     list.forEach(function(t){
@@ -108,7 +110,7 @@ function log(t){var L=$('log'),d=document.createElement('div');d.textContent=ts(
   }
   tiles($('tiles'),TILES,openTile,true);
   tiles($('vtiles'),VIP_TILES,openVip,VIP);
-  tiles($('shtiles'),[['👁','All-Seeing Eye']],function(){location.href='/shadow-eye'},SHADOW);
+  tiles($('shtiles'),SHADOW_TILES,openShadow,SHADOW);
   function paintVip(){ $('vz').classList.toggle('lk',!VIP); $('lock').hidden=VIP; $('vipc').hidden=!VIP; Array.prototype.forEach.call($('vtiles').children,function(b){b.disabled=!VIP}) }
   function paintShadow(){ $('sh').classList.toggle('lk',!SHADOW); $('shlock').hidden=SHADOW; Array.prototype.forEach.call($('shtiles').children,function(b){b.disabled=!SHADOW});
     $('shWho').textContent = SHADOW_LIST.length ? 'Abhi SHADOW EMPEROR: '+SHADOW_LIST.join(', ') : 'Abhi koi SHADOW EMPEROR nahi hai'; }
